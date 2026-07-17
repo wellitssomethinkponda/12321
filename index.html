@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DemirBank - Платежная система</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/minified/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <div class="screen active" id="main-screen">
+    <header>
+      <h1>DemirBank</h1>
+      <p class="balance">12 450,00 KGS</p>
+    </header>
+    <div class="content">
+      <button onclick="goToTransfers()" class="big-btn">Переводы</button>
+      <button onclick="goToHistory()" class="big-btn">История</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ВЫБОРА ПЕРЕВОДОВ -->
+  <div class="screen" id="transfers-screen">
+    <header class="header-with-back">
+      <button onclick="goBackToMain()" class="back-btn">←</button>
+      <h2>Переводы</h2>
+    </header>
+    <div class="content">
+      <button onclick="goToOtherBanks()" class="big-btn">В другой банк КР</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН СПИСКА БАНКОВ -->
+  <div class="screen" id="banks-screen">
+    <header class="header-with-back">
+      <button onclick="goToTransfers()" class="back-btn">←</button>
+      <h2>Переводы в другие банки КР</h2>
+    </header>
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Поиск банка..." onkeyup="filterBanks()">
+    </div>
+    <div id="banks-list" class="banks-list"></div>
+  </div>
+
+  <!-- ЭКРАН ФОРМЫ ПЕРЕВОДА -->
+  <div class="screen" id="transfer-form-screen">
+    <header class="header-with-back">
+      <button onclick="goBackToBanks()" class="back-btn">←</button>
+      <h2 id="bank-title">МБанк</h2>
+    </header>
+    <div class="content">
+      <div class="form-group">
+        <label>Номер телефона</label>
+        <div class="phone-input">
+          <span class="prefix">+996</span>
+          <input type="tel" id="phone-input" placeholder="555 123 456" maxlength="9" oninput="checkFormValid()">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ФИО Получателя</label>
+        <div class="phone-input">
+          <input type="text" id="name-input" placeholder="Иванов Иван Иванович" oninput="checkFormValid()">
+        </div>
+        <!-- ИСПРАВЛЕНО: Кнопка для запуска сканирования встроенная в интерфейс перевода -->
+        <button type="button" onclick="startQRScanner()" class="qr-scan-btn" style="margin-top: 8px; width: 100%; padding: 8px; background: #002f6c; color: white; border: none; border-radius: 4px; font-weight: bold;">Сканировать QR</button>
+      </div>
+
+      <!-- ИСПРАВЛЕНО: Контейнер сканера будет появляться плавно прямо под инпутом имени при активации кнопки -->
+      <div id="reader-container" style="display: none; margin: 15px 0; border: 2px dashed #002f6c; padding: 5px; border-radius: 8px;">
+        <div id="qr-status" style="width:100%; text-align:center; color:#fff; padding:6px; display:none;">Загружаю сканер...</div>
+        <div id="reader" style="width: 100%;"></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" onclick="stopQRScanner()" style="flex:1; background: #e02424; color: white; border: none; padding: 8px; border-radius: 4px;">Закрыть камеру</button>
+          <button type="button" onclick="retryQRScanner()" style="flex:1; background: #0056b3; color: white; border: none; padding: 8px; border-radius: 4px;">Повторить</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Сумма (KGS)</label>
+        <div class="phone-input">
+          <input type="number" id="amount-input" placeholder="0.00" oninput="checkFormValid()">
+        </div>
+      </div>
+
+      <button id="continue-btn" onclick="makeTransfer()" class="big-btn red-btn-accent" disabled>Продолжить</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ВЫБОРА ТИПА ЧЕКА -->
+  <div class="screen" id="receipt-type-screen">
+    <header class="header-with-back">
+      <button onclick="goBackToTransferForm()" class="back-btn">←</button>
+      <h2>Выберите тип чека</h2>
+    </header>
+    <div class="content" style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px;">
+      <button onclick="selectReceiptType('demir')" class="receipt-type-btn">
+        <div class="receipt-type-title">💳 DemirBank Чек</div>
+        <div class="receipt-type-desc">Классический формат</div>
+      </button>
+      <button onclick="selectReceiptType('mbank')" class="receipt-type-btn">
+        <div class="receipt-type-title">📱 MBank Чек</div>
+        <div class="receipt-type-desc">Мобильный стиль</div>
+      </button>
+    </div>
+  </div>
+
+<!-- Просто показать картинку -->
+<img src="mbank-logo.svg" alt="MBank" width="80" height="80">
+
+<!-- Сделать картинку кликабельной -->
+<a href="/payment">
+  <img src="mbank-logo.svg" alt="MBank" width="80" height="80">
+</a>
+
+  <!-- ЭКРАН КВИТАНЦИИ (DEMIR) -->
+  <div class="screen" id="receipt-screen">
+    <header class="header-with-back" id="receipt-header">
+      <button onclick="goBackToMain()" class="back-btn">←</button>
+      <h2>Квитанция</h2>
+    </header>
+    
+    <div class="receipt">
+      <div class="receipt-top">
+        <div class="logo-block">
+          <div class="db-logo-circle">db</div>
+          <div class="db-text-brand">DemirBank</div>
+        </div>
+        <div class="tx-number">№:<span id="tx-id">384596180</span></div>
+      </div>
+
+      <div class="receipt-info">
+        <p>
+          <strong class="field-label">Дата и время транзакции</strong>
+          <span id="receipt-date" class="field-value field-value-bold">--.--.--, --:--:--</span>
+        </p>
+        <p>
+          <strong class="field-label">Способ отправки</strong>
+          <span class="field-value">Smart payments</span>
+        </p>
+        <p>
+          <strong class="field-label">Плательщик</strong>
+          <span class="field-value field-value-bold">Махмуджанов Азиз Абдуллаевич</span>
+        </p>
+        <p>
+          <strong class="field-label">Реквизиты плательщика</strong>
+          <span class="field-value field-value-bold">1180000048110691</span>
+        </p>
+        <p>
+          <strong class="field-label">Банк плательщика</strong>
+          <span class="field-value">ЗАО "Демир Кыргыз Интернэшнл Банк"</span>
+        </p>
+        <p>
+          <strong class="field-label">Получатель</strong>
+          <span id="rec-name" class="field-value field-value-bold">MBANK ONLINE E-WALLET</span>
+        </p>
+        <p>
+          <strong class="field-label">Реквизиты получателя</strong>
+          <span id="rec-phone" class="field-value field-value-bold">--</span>
+        </p>
+        <p>
+          <strong class="field-label">Сумма</strong>
+          <span class="field-value field-value-bold"><span id="rec-amount">0,00</span> KGS</span>
+        </p>
+        <p>
+          <strong class="field-label">Комиссия</strong>
+          <span class="field-value field-value-bold">0,00 KGS</span>
+        </p>
+        
+        <div class="receipt-divider"></div>
+        
+        <p>
+          <strong class="field-label">Описание</strong>
+          <span id="rec-description" class="field-value">MBank - пополнение по номеру телефона</span>
+        </p>
+      </div>
+
+      <!-- Синяя круглая печать -->
+      <div class="blue-seal">
+        <div class="seal-inner-circle">db</div>
+        ЗАО «ДЕМИР КЫРГЫЗ<br>ИНТЕРНЭШНЛ БАНК»
+      </div>
+
+      <div class="receipt-footer">
+        <div>Лицензия НБКР № 035</div>
+        <div>+996 (312) 610 610, 2222</div>
+      </div>
+    </div>
+
+    <div id="receipt-actions">
+      <button onclick="shareReceiptOnIphone()" class="red-share-btn">Поделиться</button>
+      <button onclick="goBackToReceiptType()" class="receipt-back-btn" style="margin-top: 8px;">← Выбрать другой формат</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН КВИТАНЦИИ (MBANK) -->
+  <div class="screen" id="receipt-mbank-screen">
+    <div class="mbank-receipt-container">
+      <!-- Системная плашка времени -->
+      <div class="status-bar">
+        <span id="currentTime">21:10</span>
+
+      </div>
+
+      <!-- Шапка -->
+      <div class="header">
+        <span class="back-arrow" onclick="goBackToReceiptType()">←</span>
+        <span class="header-title">Платежи</span>
+      </div>
+
+      <!-- Карточка со статусом -->
+      <div class="status-card">
+        <div class="success-icon">✓</div>
+        <div class="status-text">Успешно</div>
+        <div class="main-amount" id="mbank-displayMainAmount">- 169 KGS</div>
+        
+        <div class="divider-dashed"></div>
+        
+        <div class="recipient-brief">
+          <span>Получатель: MBank</span>
+          <svg viewBox="0 0 500 500" width="36" height="36" style="margin-left: 12px; flex-shrink: 0;">
+            <defs>
+              <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#008A5E" />
+                <stop offset="100%" stop-color="#00524E" />
+              </linearGradient>
+              <linearGradient id="yellowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFD100" />
+                <stop offset="100%" stop-color="#FFA000" />
+              </linearGradient>
+            </defs>
+            <circle cx="250" cy="250" r="225" fill="url(#bgGrad)" />
+            <path d="M 115,360 L 115,160 C 115,110 150,90 185,115 L 235,175 A 30,30 0 0,1 205,220 L 175,185 L 175,360 A 30,30 0 0,1 115,360 Z" fill="url(#yellowGrad)" />
+            <path d="M 385,360 L 385,160 C 385,110 350,90 315,115 L 265,175 A 30,30 0 0,0 295,220 L 325,185 L 325,360 A 30,30 0 0,0 385,360 Z" fill="#FFFFFF" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Карточка деталей -->
+      <div class="details-card">
+        <div class="detail-row">
+          <span class="detail-label">Номер счета</span>
+          <span class="detail-value">118000048110691</span>
+        </div>
+        <div class="divider-dashed" style="margin: 4px 0;"></div>
+        
+        <div class="detail-row">
+          <span class="detail-label">Получатель</span>
+          <span class="detail-value" id="mbank-displayName">Мухамадали А.</span>
+        </div>
+        
+        <div class="detail-row">
+          <span class="detail-label">Номер</span>
+          <span class="detail-value" id="mbank-displayPhone">996999303181</span>
+        </div>
+        <div class="divider-dashed" style="margin: 4px 0;"></div>
+        
+        <div class="detail-row">
+          <span class="detail-label">Сумма</span>
+          <span class="detail-value" id="mbank-displayAmountDetail">169 KGS</span>
+        </div>
+        
+        <div class="detail-row">
+          <span class="detail-label">Комиссия</span>
+          <span class="detail-value">0 KGS</span>
+        </div>
+        <div class="divider-dashed" style="margin: 4px 0;"></div>
+        
+        <div class="detail-row">
+          <span class="detail-label">Общая</span>
+          <span class="detail-value" id="mbank-displayTotalDetail">169 KGS</span>
+        </div>
+        <div class="divider-dashed" style="margin: 4px 0;"></div>
+        
+        <div class="detail-row">
+          <span class="detail-label">Описание</span>
+          <span class="detail-value">MBank - пополнение</span>
+        </div>
+      </div>
+
+      <!-- Кнопки действий -->
+      <div class="btn btn-secondary" style="margin: 0 16px 8px 16px;" onclick="createAutoPayment()">🔂 Автоплатеж</div>
+      <div class="btn btn-secondary" style="margin: 0 16px 8px 16px;" onclick="saveTemplate()">⭐ Шаблон</div>
+      <button class="btn btn-primary" onclick="shareMbankReceipt()" style="margin: 0 16px 16px 16px;">Поделиться</button>
+    </div>
+  </div>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Платежи и Шаблоны</title>
+    <!-- Подключаем CSS стили -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="payment-container">
+    <!-- Секция быстрых шаблонов -->
+    <h3>Быстрые шаблоны</h3>
+    <div class="templates-grid">
+        <!-- Шаблон 1 -->
+        <div class="template-card" onclick="selectTemplate('Мама', '996555112233')">
+            <div class="template-icon">М</div>
+            <div class="template-name">Мама</div>
+        </div>
+        <!-- Шаблон 2 -->
+        <div class="template-card" onclick="selectTemplate('Друг Арсен', '996777445566')">
+            <div class="template-icon">А</div>
+            <div class="template-name">Друг Арсен</div>
+        </div>
+        <!-- Шаблон 3 -->
+        <div class="template-card" onclick="selectTemplate('Коммуналка', '118000048110691')">
+            <div class="template-icon">К</div>
+            <div class="template-name">Коммуналка</div>
+        </div>
+    </div>
+
+    <!-- Форма платежа -->
+    <h3>Оплата</h3>
+    <form id="payment-form" onsubmit="handlePayment(event)">
+        <div class="form-group">
+            <label for="recipient-name">Получатель (Имя)</label>
+            <input type="text" id="recipient-name" placeholder="Имя получателя" required readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="recipient-number">Номер телефона или счета</label>
+            <input type="text" id="recipient-number" placeholder="Номер получателя" required readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="payment-amount">Сумма (KGS)</label>
+            <input type="number" id="payment-amount" class="amount-input" placeholder="0.00" min="1" required>
+        </div>
+
+        <button type="submit" class="submit-btn">Оплатить</button>
+    </form>
+</div>
+
+
+
+  <!-- ЭКРАН ИСТОРИИ ОПЕРАЦИЙ -->
+  <div class="screen" id="history-screen">
+    <header class="header-with-back">
+      <button onclick="goBackToMain()" class="back-btn">←</button>
+      <h2>История операций</h2>
+    </header>
+    <div id="history-list" class="history-list"></div>
+  </div>
+
+  <!-- Основной JS файл проекта -->
+  <script src="script.js"></script>
+</body>
+</html>

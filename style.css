@@ -1,0 +1,725 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+body {
+  background: #121212;
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  padding-bottom: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 500px;
+  min-height: 100vh;
+  background-color: #121212;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  padding: 15px;
+  border-bottom: 1px solid #222;
+}
+
+h1 {
+  color: #e30613;
+  text-align: center;
+  font-size: 24px;
+  margin: 0;
+}
+
+h2 {
+  text-align: center;
+  font-size: 18px;
+  margin: 0;
+}
+
+.balance {
+  font-size: 20px;
+  color: #00ff9d;
+  text-align: center;
+  margin: 8px 0 0 0;
+  font-weight: bold;
+}
+
+.content {
+  padding: 15px;
+}
+
+.big-btn {
+  width: 100%;
+  padding: 16px;
+  background: #1f1f1f;
+  border: 1px solid #2d2d2d;
+  border-radius: 12px;
+  color: white;
+  font-size: 16px;
+  margin: 8px 0;
+  cursor: pointer;
+  font-weight: 500;
+  text-align: left;
+}
+
+.big-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.red-btn-accent:not(:disabled) {
+  background-color: #e30613;
+  border-color: #e30613;
+  text-align: center;
+}
+
+.header-with-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 15px;
+  border-bottom: 1px solid #222;
+}
+
+.back-btn {
+  position: absolute;
+  left: 15px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: white;
+  cursor: pointer;
+}
+
+/* Инпуты */
+.search-bar {
+  padding: 12px 15px;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 14px;
+  background: #1f1f1f;
+  border: 1px solid #2d2d2d;
+  border-radius: 12px;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+.banks-list {
+  padding: 5px 15px;
+}
+
+.bank-item {
+  background: #1f1f1f;
+  padding: 14px;
+  margin: 8px 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border: 1px solid #2d2d2d;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  color: #8c8c8c;
+  font-size: 13px;
+}
+
+.phone-input {
+  display: flex;
+  background: #1f1f1f;
+  border: 1px solid #2d2d2d;
+  border-radius: 12px;
+  overflow: hidden;
+  align-items: center;
+}
+
+.prefix {
+  padding: 14px 12px;
+  background: #262626;
+  color: #fff;
+  font-weight: bold;
+}
+
+.phone-input input {
+  flex: 1;
+  padding: 14px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+/* ДОБАВЛЕНО: Стили кнопки QR-сканирования под инпутом ФИО */
+.qr-scan-btn {
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+.qr-scan-btn:active {
+  background-color: #001f4d !important;
+}
+
+/* ДОБАВЛЕНО: Кастомизация интерфейса сканера html5-qrcode под темную тему */
+#reader video {
+  border-radius: 8px;
+  object-fit: cover !important;
+}
+
+#reader__dashboard {
+  padding: 10px !important;
+  background: #1f1f1f !important;
+  color: #fff !important;
+}
+
+/* ОФОРМЛЕНИЕ ЧЕКА */
+.receipt {
+  background: #ffffff;
+  color: #000000;
+  padding: 25px 20px;
+  border-radius: 4px;
+  margin: 15px;
+  position: relative;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.receipt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.logo-block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.db-logo-circle {
+  width: 32px;
+  height: 32px;
+  border: 2px solid #e30613;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #e30613;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.db-text-brand {
+  color: #e30613;
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.tx-number {
+  font-size: 20px;
+  font-weight: bold;
+  color: #2b2b2b;
+}
+
+.receipt-info p {
+  margin: 0 0 14px 0;
+  line-height: 1.3;
+}
+
+.receipt-info strong.field-label {
+  font-size: 11px;
+  color: #8c8c8c;
+  font-weight: normal;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.receipt-info span.field-value {
+  font-size: 13px;
+  color: #1a1a1a;
+  font-weight: 500;
+}
+
+.receipt-info span.field-value-bold {
+  font-weight: 700;
+}
+
+.receipt-divider {
+  border-top: 1px dashed #dcdcdc;
+  margin: 15px 0;
+}
+
+.blue-seal {
+  position: absolute;
+  right: 25px;
+  top: 360px;
+  bottom: auto;
+  border: 2px solid #29b3e7;
+  color: #29b3e7;
+  padding: 6px 10px;
+  font-size: 9px;
+  font-weight: bold;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 2px;
+  line-height: 1.3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.seal-inner-circle {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #29b3e7;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 9px;
+}
+
+.receipt-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #8c8c8c;
+  border-top: 1px solid #eeeeee;
+  padding-top: 12px;
+  margin-top: 80px;
+}
+
+#receipt-actions {
+  margin-top: auto;
+  padding: 15px;
+}
+
+.red-share-btn {
+  width: 100%;
+  background-color: #e30613;
+  color: white;
+  border: none;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+
+/* История */
+.history-list {
+  padding: 15px;
+}
+
+.history-item {
+  background: #1f1f1f;
+  padding: 14px;
+  margin: 8px 0;
+  border-radius: 12px;
+  border: 1px solid #2d2d2d;
+}
+
+/* ===== СТИЛИ ДЛЯ ВЫБОРА ТИПА ЧЕКА ===== */
+.receipt-type-btn {
+  background: #1f1f1f;
+  border: 1px solid #2d2d2d;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: white;
+  text-align: left;
+  font-size: 14px;
+}
+
+.receipt-type-btn:hover {
+  background: #2a2a2a;
+  border-color: #e30613;
+}
+
+.receipt-type-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.receipt-type-desc {
+  font-size: 13px;
+  color: #888;
+}
+
+.receipt-back-btn {
+  width: 100%;
+  background-color: #1f1f1f;
+  color: white;
+  border: 1px solid #2d2d2d;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+
+/* ===== СТИЛИ MBANK ЧЕКА ===== */
+.mbank-receipt-container {
+  width: 100%;
+  max-width: 390px;
+  height: 100vh;
+  background-color: #121212;
+  margin: 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+/* Статус-бар (Время, батарея и т.д.) */
+.status-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 8px 16px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Шапка приложения */
+.header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+
+.back-arrow {
+  font-size: 24px;
+  cursor: pointer;
+  margin-right: auto;
+  color: white;
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: bold;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+}
+
+/* Главная карточка статуса */
+.status-card {
+  background-color: #1e1e1e;
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  margin-bottom: 12px;
+  margin-left: 16px;
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+
+.success-icon {
+  width: 48px;
+  height: 48px;
+  background-color: #2ea2df;
+  border-radius: 50%;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.status-text {
+  color: #2ea2df;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.main-amount {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 12px;
+  color: white;
+}
+
+.divider-dashed {
+  border-top: 1px dashed #333;
+  margin: 12px 0;
+}
+
+.recipient-brief {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  font-size: 13px;
+  color: #aaaaaa;
+  line-height: 1.4;
+}
+
+.mbank-logo {
+  background-color: #00a859;
+  color: white;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+/* Детали платежа (Нижняя карточка) */
+.details-card {
+  background-color: #1e1e1e;
+  border-radius: 16px;
+  padding: 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  margin-left: 16px;
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.detail-label {
+  color: #888888;
+  max-width: 40%;
+  font-size: 12px;
+}
+
+.detail-value {
+  text-align: right;
+  max-width: 55%;
+  font-weight: 500;
+  color: white;
+  font-size: 12px;
+}
+
+.detail-value.name {
+  font-weight: normal;
+}
+
+/* Кнопки внизу */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.btn-secondary {
+  background-color: #222222;
+  color: #ffffff;
+}
+
+.btn-primary {
+  background-color: #e51937;
+  color: #ffffff;
+  width: calc(100% - 32px);
+}
+
+/* Класс для скрытия элементов при скриншоте */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Базовые стили в темной теме */
+body {
+    background-color: #121212;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.payment-container {
+    width: 100%;
+    max-width: 400px;
+    background-color: #1c1c1e;
+    padding: 24px;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-weight: 600;
+    font-size: 18px;
+    color: #e5e5ea;
+}
+
+/* Блок с кнопками шаблонов */
+.templates-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.template-card {
+    background-color: #2c2c2e;
+    border: 1px solid #3a3a3c;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.template-card:hover {
+    background-color: #3a3a3c;
+    transform: translateY(-2px);
+}
+
+.template-card:active {
+    transform: translateY(0);
+}
+
+/* Иконка внутри кнопки шаблона */
+.template-icon {
+    width: 40px;
+    height: 40px;
+    background-color: #008A5E;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px auto;
+    font-weight: bold;
+    font-size: 16px;
+    color: #ffffff;
+}
+
+.template-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Стили формы */
+.form-group {
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    color: #8e8e93;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #2c2c2e;
+    border: 1px solid #3a3a3c;
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #ffffff;
+    font-size: 16px;
+    transition: border-color 0.2s;
+}
+
+input:focus {
+    outline: none;
+    border-color: #008A5E;
+}
+
+input::placeholder {
+    color: #575759;
+}
+
+/* Поле суммы (выделено) */
+.amount-input {
+    font-size: 20px;
+    font-weight: bold;
+    color: #ffd100;
+}
+
+/* Кнопка отправки */
+.submit-btn {
+    width: 100%;
+    background-color: #008A5E;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-top: 10px;
+}
+
+.submit-btn:hover {
+    background-color: #00a470;
+} 
